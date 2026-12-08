@@ -106,7 +106,7 @@ def figure(name, caption, width=9.4):
 p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 p.paragraph_format.space_after = Pt(14)
 p.add_run().add_picture(str(OUT / "assets/校名.jpeg"), width=Cm(10.16))
-para("2026— 2027学年（1）学期", 14, HEI, False, False, WD_ALIGN_PARAGRAPH.CENTER, 1.4, 0, 10)
+para("2026—2027学年（1）学期", 14, HEI, False, False, WD_ALIGN_PARAGRAPH.CENTER, 1.4, 0, 10)
 para("大作业名称：题目G　跨境电商选品与商品生命周期分析助手", 14, HEI, True, False, WD_ALIGN_PARAGRAPH.CENTER, 1.4, 0, 16)
 it = doc.add_table(rows=0, cols=2); it.alignment = WD_TABLE_ALIGNMENT.CENTER; it.autofit = False
 for label, val in [("姓　　名", "高畅"), ("年　　级", "24级"), ("专业班级", "24级电商（商务智能方向）班"),
