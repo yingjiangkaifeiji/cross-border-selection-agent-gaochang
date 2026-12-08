@@ -7,7 +7,7 @@ from pathlib import Path
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL, WD_ROW_HEIGHT_RULE
 from docx.enum.section import WD_SECTION
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
@@ -104,49 +104,62 @@ def figure(name, caption, width=9.4):
 
 # ================= 封面 =================
 p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p.paragraph_format.space_after = Pt(14)
-p.add_run().add_picture(str(OUT / "assets/校名.jpeg"), width=Cm(10.16))
-para("2026—2027学年（1）学期", 14, HEI, False, False, WD_ALIGN_PARAGRAPH.CENTER, 1.4, 0, 10)
-para("大作业名称：题目G　跨境电商选品与商品生命周期分析助手", 14, HEI, True, False, WD_ALIGN_PARAGRAPH.CENTER, 1.4, 0, 16)
+p.paragraph_format.space_after = Pt(10)
+p.add_run().add_picture(str(OUT / "assets/校名.jpeg"), width=Cm(11.2))
+para("2026— 2027学年（1）学期", 14, HEI, False, False, WD_ALIGN_PARAGRAPH.CENTER, 1.45, 0, 16)
+para("大作业名称：题目G　跨境电商选品与商品生命周期分析助手", 14, HEI, True, False, WD_ALIGN_PARAGRAPH.CENTER, 1.45, 0, 24)
+
 it = doc.add_table(rows=0, cols=2); it.alignment = WD_TABLE_ALIGNMENT.CENTER; it.autofit = False
 for label, val in [("姓　　名", "高畅"), ("年　　级", "24级"), ("专业班级", "24级电商（商务智能方向）班"),
                    ("学　　号", "202471005"), ("指导教师", "孙智广")]:
     cells = it.add_row().cells
-    cells[0].width = Cm(3.6); cells[1].width = Cm(9.4)
+    cells[0].width = Cm(4.2); cells[1].width = Cm(9.0)
     pp = cells[0].paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     pp.paragraph_format.space_before = Pt(0); pp.paragraph_format.space_after = Pt(0)
-    pp.paragraph_format.line_spacing = 1.9
+    pp.paragraph_format.line_spacing = 1.65
     setf(pp.add_run(f"{label}："), HEI, 14)
     pp2 = cells[1].paragraphs[0]; pp2.alignment = WD_ALIGN_PARAGRAPH.CENTER
     pp2.paragraph_format.space_before = Pt(0); pp2.paragraph_format.space_after = Pt(0)
-    pp2.paragraph_format.line_spacing = 1.9
+    pp2.paragraph_format.line_spacing = 1.65
     r = pp2.add_run(val); setf(r, HEI, 14); r.underline = True
 
-tbl = doc.add_table(rows=1, cols=4); tbl.alignment = WD_TABLE_ALIGNMENT.CENTER; tbl.autofit = False
-W4 = [7.8, 3.4, 2.4, 1.4]
-for i in range(4): tbl.columns[i].width = Cm(W4[i])
-for i, h in enumerate(["评分标准", "各项标准分值", "学生得分", "总分"]):
-    c = tbl.rows[0].cells[i]; c.text = ""; c.width = Cm(W4[i])
+p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(20); p.paragraph_format.line_spacing = 1.0
+for r in p.runs: pass
+p.add_run("").font.size = Pt(10)
+
+W4 = [5.2, 2.8, 2.4, 2.6]
+tbl = doc.add_table(rows=0, cols=4); tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+tbl.style = "Table Grid"; tbl.autofit = False
+for i, w in enumerate(W4): tbl.columns[i].width = Cm(w)
+
+def cellwrite(c, text, size=11, bold=False, name=SONG):
+    c.text = ""
+    c.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
     pp = c.paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    pp.paragraph_format.space_before = Pt(4); pp.paragraph_format.space_after = Pt(4)
-    setf(pp.add_run(h), HEI, 10, True)
+    pp.paragraph_format.space_before = Pt(1); pp.paragraph_format.space_after = Pt(1)
+    pp.paragraph_format.line_spacing = 1.05
+    setf(pp.add_run(text), name, size, bold)
+
+r0 = tbl.add_row()
+for i, h in enumerate(["评分标准", "各项标准满分", "学生得分", "总分"]):
+    r0.cells[i].width = Cm(W4[i]); cellwrite(r0.cells[i], h, 11, True, HEI)
+r0.height = Cm(1.0)
+
 for name, full in [("数据/文档预处理", "15"), ("规则/口径设计", "15"), ("应用实现与调优", "25"),
                    ("评测与分析", "20"), ("报告结构与表达", "15"), ("创新性与业务价值", "10")]:
-    cells = tbl.add_row().cells
+    rr = tbl.add_row(); rr.height = Cm(1.0)
     for i, v in enumerate([name, full, "", ""]):
-        cells[i].text = ""; cells[i].width = Cm(W4[i])
-        pp = cells[i].paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        pp.paragraph_format.space_before = Pt(4); pp.paragraph_format.space_after = Pt(4)
-        setf(pp.add_run(v), SONG, 10.5)
-cells = tbl.add_row().cells
-m = cells[1].merge(cells[2]).merge(cells[3])
-for i, v in [(0, "备注"), (1, "如有大段抄袭或雷同文章均为不合格")]:
-    c = cells[0] if i == 0 else m
-    c.text = ""
-    pp = c.paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    setf(pp.add_run(v), SONG, 10.5 if i == 0 else 9)
-tbl.rows[-1].height = Cm(2.6)
-para("注：评分标准和各项标准满分仅供教师参考", 9, SONG, False, False, None, 1.0, 8, 0)
+        rr.cells[i].width = Cm(W4[i]); cellwrite(rr.cells[i], v)
+tbl.cell(1, 3).merge(tbl.cell(6, 3))
+
+rr = tbl.add_row(); rr.height = Cm(2.6)
+cellwrite(rr.cells[0], "备注")
+cellwrite(rr.cells[1], "如有大段抄袭\n或雷同文章均\n为不合格", 9)
+cellwrite(rr.cells[2], "如有大段抄\n袭或雷同文\n章均为不合\n格", 9)
+cellwrite(rr.cells[3], "")
+for i, c in enumerate(rr.cells): c.width = Cm(W4[i])
+
+para("注：评分标准和各项标准满分仅供教师参考", 10, SONG, False, False, WD_ALIGN_PARAGRAPH.CENTER, 1.0, 4, 0)
 doc.add_page_break()
 
 # ================= 目录 =================
