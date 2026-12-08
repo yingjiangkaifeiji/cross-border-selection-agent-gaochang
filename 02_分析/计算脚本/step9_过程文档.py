@@ -54,7 +54,8 @@ cd 04_报告 && soffice --headless --convert-to pdf *.docx && cd ..
 - 决策：加码 9、维持 74、观察 72、清仓 25
 
 ## 6. 仓库
-代码与数据已托管：见报告附录 GitHub 地址（public）。
+代码、数据与图表已托管（public，无需登录）：
+<https://github.com/yingjiangkaifeiji/cross-border-selection-agent-gaochang>
 """)
 
 W(B / "AI使用记录.md", """
