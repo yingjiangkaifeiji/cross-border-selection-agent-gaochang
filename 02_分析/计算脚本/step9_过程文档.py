@@ -39,6 +39,7 @@ python3 02_分析/计算脚本/step5_看板.py       # 单文件看板
 python3 02_分析/计算脚本/step6_附表.py       # 口径卡、对账表、假设检验、稳定性、采集、切片
 python3 02_分析/计算脚本/step7_报告.py       # 报告 docx
 python3 02_分析/计算脚本/step8_摘要.py       # 一页纸摘要
+python3 02_分析/计算脚本/step10_截图.py      # 代码截图（可选，生成 06_过程/截图）
 cd 04_报告 && soffice --headless --convert-to pdf *.docx && cd ..
 ```
 
