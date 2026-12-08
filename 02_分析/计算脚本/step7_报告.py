@@ -139,10 +139,12 @@ for name, full in [("数据/文档预处理", "15"), ("规则/口径设计", "15
         pp.paragraph_format.space_before = Pt(4); pp.paragraph_format.space_after = Pt(4)
         setf(pp.add_run(v), SONG, 10.5)
 cells = tbl.add_row().cells
-for i, v in enumerate(["备注", "如有大段抄袭或雷同文章均为不合格", "如有大段抄袭或雷同文章均为不合格", ""]):
-    cells[i].text = ""; cells[i].width = Cm(W4[i])
-    pp = cells[i].paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    setf(pp.add_run(v), SONG, 8 if i else 10.5)
+m = cells[1].merge(cells[2]).merge(cells[3])
+for i, v in [(0, "备注"), (1, "如有大段抄袭或雷同文章均为不合格")]:
+    c = cells[0] if i == 0 else m
+    c.text = ""
+    pp = c.paragraphs[0]; pp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    setf(pp.add_run(v), SONG, 10.5 if i == 0 else 9)
 tbl.rows[-1].height = Cm(2.6)
 para("注：评分标准和各项标准满分仅供教师参考", 9, SONG, False, False, None, 1.0, 8, 0)
 doc.add_page_break()
